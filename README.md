@@ -69,17 +69,27 @@ dotnet run
    cd BankingWalletAPI
    ```
 
-2. **Configure database** (if not using defaults)
-   
-   Update `appsettings.json` with your PostgreSQL credentials
+2. **Configure database credentials**
 
-3. **Restore dependencies**
+   ```bash
+   # Copy the example file
+   cp appsettings.Development.json.example appsettings.Development.json
+   
+   # Edit with your credentials
+   # Update Username and Password in appsettings.Development.json
+   ```
+
+3. **Create database**
+
+   ```bash
+   createdb -U postgres banking_wallet_db
+   ```
+
+4. **Restore dependencies**
 
    ```bash
    dotnet restore
-   ```
-
-4. **Run database migrations** (creates database automatically)
+   ```4. **Run database migrations** (creates database automatically)
 
    ```bash
    dotnet ef database update
@@ -91,7 +101,7 @@ dotnet run
    dotnet run --urls="http://localhost:5001"
    ```
 
-4. **Access the API**
+6. **Access the API**
    - Swagger UI: `http://localhost:5001`
    - API Base: `http://localhost:5001/api`
 

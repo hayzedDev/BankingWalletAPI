@@ -26,19 +26,19 @@ public class BankingService
             new Account
             {
                 AccountNumber = "1234567890",
-                AccountName = "John Doe",
+                AccountName = "Adebayo Johnson",
                 AccountType = AccountType.Savings,
                 Balance = 50000.00m,
-                Email = "john.doe@example.com",
+                Email = "adebayo.j@gmail.com",
                 PhoneNumber = "+2348012345678"
             },
             new Account
             {
                 AccountNumber = "0987654321",
-                AccountName = "Jane Smith",
+                AccountName = "Chioma Okafor",
                 AccountType = AccountType.Current,
                 Balance = 150000.00m,
-                Email = "jane.smith@example.com",
+                Email = "chioma.okafor@yahoo.com",
                 PhoneNumber = "+2348087654321"
             }
         });

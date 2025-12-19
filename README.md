@@ -212,9 +212,9 @@ This API demonstrates:
 
 ## 📧 Contact
 
-Created by **Hayzed Dev**
+Created by **HayzedDev**
 
-- Email: hayzeddev@example.com
+- Email: azeezade04@gmail.com
 
 ## 📄 License
 

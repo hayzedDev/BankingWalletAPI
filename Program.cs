@@ -19,8 +19,8 @@ builder.Services.AddSwaggerGen(options =>
         Description = "A comprehensive digital banking and wallet management API with account management, deposits, withdrawals, and transfers",
         Contact = new()
         {
-            Name = "Hayzed Dev",
-            Email = "hayzeddev@example.com"
+            Name = "HayzedDev",
+            Email = "azeezade04@gmail.com"
         }
     });
 });

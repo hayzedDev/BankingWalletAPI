@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace BankingWalletAPI.Migrations
 {
     [DbContext(typeof(BankingDbContext))]
-    [Migration("20251219123544_InitialCreate")]
+    [Migration("20251219142152_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -84,12 +84,12 @@ namespace BankingWalletAPI.Migrations
                             AccountName = "Adebayo Johnson",
                             AccountType = 0,
                             Balance = 50000.00m,
-                            CreatedAt = new DateTime(2025, 12, 19, 12, 35, 43, 70, DateTimeKind.Utc).AddTicks(9690),
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "NGN",
                             Email = "adebayo.j@gmail.com",
                             PhoneNumber = "+2348012345678",
                             Status = 0,
-                            UpdatedAt = new DateTime(2025, 12, 19, 12, 35, 43, 71, DateTimeKind.Utc).AddTicks(250)
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
@@ -97,12 +97,12 @@ namespace BankingWalletAPI.Migrations
                             AccountName = "Chioma Okafor",
                             AccountType = 1,
                             Balance = 150000.00m,
-                            CreatedAt = new DateTime(2025, 12, 19, 12, 35, 43, 71, DateTimeKind.Utc).AddTicks(1530),
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "NGN",
                             Email = "chioma.okafor@yahoo.com",
                             PhoneNumber = "+2348087654321",
                             Status = 0,
-                            UpdatedAt = new DateTime(2025, 12, 19, 12, 35, 43, 71, DateTimeKind.Utc).AddTicks(1600)
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 

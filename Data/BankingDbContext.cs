@@ -90,8 +90,8 @@ public class BankingDbContext : DbContext
                 Email = "adebayo.j@gmail.com",
                 PhoneNumber = "+2348012345678",
                 Currency = "NGN",
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
+                CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
             },
             new Account
             {
@@ -103,8 +103,8 @@ public class BankingDbContext : DbContext
                 Email = "chioma.okafor@yahoo.com",
                 PhoneNumber = "+2348087654321",
                 Currency = "NGN",
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
+                CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
             }
         );
     }

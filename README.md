@@ -74,7 +74,7 @@ dotnet run
    ```bash
    # Copy the example file
    cp appsettings.Development.json.example appsettings.Development.json
-   
+
    # Edit with your credentials
    # Update Username and Password in appsettings.Development.json
    ```
@@ -87,13 +87,13 @@ dotnet run
 
 4. **Restore dependencies**
 
-   ```bash
+   ````bash
    dotnet restore
    ```4. **Run database migrations** (creates database automatically)
 
    ```bash
    dotnet ef database update
-   ```
+   ````
 
 5. **Run the application**
 

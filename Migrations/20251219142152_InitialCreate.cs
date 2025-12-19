@@ -60,8 +60,8 @@ namespace BankingWalletAPI.Migrations
                 columns: new[] { "AccountNumber", "AccountName", "AccountType", "Balance", "CreatedAt", "Currency", "Email", "PhoneNumber", "Status", "UpdatedAt" },
                 values: new object[,]
                 {
-                    { "0987654321", "Chioma Okafor", 1, 150000.00m, new DateTime(2025, 12, 19, 12, 35, 43, 71, DateTimeKind.Utc).AddTicks(1530), "NGN", "chioma.okafor@yahoo.com", "+2348087654321", 0, new DateTime(2025, 12, 19, 12, 35, 43, 71, DateTimeKind.Utc).AddTicks(1600) },
-                    { "1234567890", "Adebayo Johnson", 0, 50000.00m, new DateTime(2025, 12, 19, 12, 35, 43, 70, DateTimeKind.Utc).AddTicks(9690), "NGN", "adebayo.j@gmail.com", "+2348012345678", 0, new DateTime(2025, 12, 19, 12, 35, 43, 71, DateTimeKind.Utc).AddTicks(250) }
+                    { "0987654321", "Chioma Okafor", 1, 150000.00m, new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "NGN", "chioma.okafor@yahoo.com", "+2348087654321", 0, new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc) },
+                    { "1234567890", "Adebayo Johnson", 0, 50000.00m, new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "NGN", "adebayo.j@gmail.com", "+2348012345678", 0, new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc) }
                 });
 
             migrationBuilder.CreateIndex(

@@ -1,0 +1,22 @@
+# Ignore build artifacts
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+
+# Ignore local config
+appsettings.Development.json
+*.user
+*.suo
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore documentation
+*.md
+!README.md
+
+# Ignore migrations (they'll be in the image)
+# Comment this out if you want migrations in the image:
+# Migrations/

@@ -22,19 +22,23 @@ public class AccountsController : ControllerBase
     /// Create a new account
     /// </summary>
     [HttpPost]
-    public ActionResult<AccountDto> CreateAccount([FromBody] CreateAccountDto dto)
+    public async Task<ActionResult<AccountDto>> CreateAccount([FromBody] CreateAccountDto dto)
     {
-        var account = _bankingService.CreateAccount(dto);
-        return CreatedAtAction(nameof(GetAccount), new { accountNumber = account!.AccountNumber }, account);
+        var account = await _bankingService.CreateAccount(dto);
+        if (account == null)
+        {
+            return BadRequest(new { message = "Failed to create account" });
+        }
+        return CreatedAtAction(nameof(GetAccount), new { accountNumber = account.AccountNumber }, account);
     }
 
     /// <summary>
     /// Get account details
     /// </summary>
     [HttpGet("{accountNumber}")]
-    public ActionResult<AccountDto> GetAccount(string accountNumber)
+    public async Task<ActionResult<AccountDto>> GetAccount(string accountNumber)
     {
-        var account = _bankingService.GetAccount(accountNumber);
+        var account = await _bankingService.GetAccount(accountNumber);
         if (account == null)
         {
             return NotFound(new { message = "Account not found" });
@@ -46,9 +50,9 @@ public class AccountsController : ControllerBase
     /// Get all accounts
     /// </summary>
     [HttpGet]
-    public ActionResult<IEnumerable<AccountDto>> GetAllAccounts()
+    public async Task<ActionResult<IEnumerable<AccountDto>>> GetAllAccounts()
     {
-        var accounts = _bankingService.GetAllAccounts();
+        var accounts = await _bankingService.GetAllAccounts();
         return Ok(accounts);
     }
 
@@ -56,9 +60,9 @@ public class AccountsController : ControllerBase
     /// Get account balance
     /// </summary>
     [HttpGet("{accountNumber}/balance")]
-    public ActionResult<BalanceDto> GetBalance(string accountNumber)
+    public async Task<ActionResult<BalanceDto>> GetBalance(string accountNumber)
     {
-        var balance = _bankingService.GetBalance(accountNumber);
+        var balance = await _bankingService.GetBalance(accountNumber);
         if (balance == null)
         {
             return NotFound(new { message = "Account not found" });

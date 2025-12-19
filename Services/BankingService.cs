@@ -1,55 +1,31 @@
+using BankingWalletAPI.Data;
 using BankingWalletAPI.DTOs;
 using BankingWalletAPI.Enums;
 using BankingWalletAPI.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace BankingWalletAPI.Services;
 
 /// <summary>
-/// Service for managing bank accounts and transactions
+/// Service for managing bank accounts and transactions with PostgreSQL database
 /// </summary>
 public class BankingService
 {
-    private readonly List<Account> _accounts = new();
-    private readonly List<Transaction> _transactions = new();
-    private readonly object _lock = new();
+    private readonly BankingDbContext _context;
+    private readonly ILogger<BankingService> _logger;
 
-    public BankingService()
+    public BankingService(BankingDbContext context, ILogger<BankingService> logger)
     {
-        SeedData();
+        _context = context;
+        _logger = logger;
     }
 
-    private void SeedData()
+    public async Task<AccountDto?> CreateAccount(CreateAccountDto dto)
     {
-        // Create sample accounts
-        _accounts.AddRange(new[]
-        {
-            new Account
-            {
-                AccountNumber = "1234567890",
-                AccountName = "Adebayo Johnson",
-                AccountType = AccountType.Savings,
-                Balance = 50000.00m,
-                Email = "adebayo.j@gmail.com",
-                PhoneNumber = "+2348012345678"
-            },
-            new Account
-            {
-                AccountNumber = "0987654321",
-                AccountName = "Chioma Okafor",
-                AccountType = AccountType.Current,
-                Balance = 150000.00m,
-                Email = "chioma.okafor@yahoo.com",
-                PhoneNumber = "+2348087654321"
-            }
-        });
-    }
-
-    public AccountDto? CreateAccount(CreateAccountDto dto)
-    {
-        lock (_lock)
+        try
         {
             // Generate unique account number
-            var accountNumber = GenerateAccountNumber();
+            var accountNumber = await GenerateAccountNumber();
 
             var account = new Account
             {
@@ -58,45 +34,60 @@ public class BankingService
                 AccountType = dto.AccountType,
                 Email = dto.Email,
                 PhoneNumber = dto.PhoneNumber,
-                Balance = dto.InitialDeposit
+                Balance = dto.InitialDeposit,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
             };
 
-            _accounts.Add(account);
+            _context.Accounts.Add(account);
 
             // Record initial deposit if any
             if (dto.InitialDeposit > 0)
             {
                 var transaction = new Transaction
                 {
+                    TransactionId = Guid.NewGuid().ToString(),
                     AccountNumber = accountNumber,
                     Type = TransactionType.Deposit,
                     Amount = dto.InitialDeposit,
                     BalanceBefore = 0,
                     BalanceAfter = dto.InitialDeposit,
                     Description = "Initial deposit",
-                    Reference = GenerateReference()
+                    Reference = GenerateReference(),
+                    CreatedAt = DateTime.UtcNow
                 };
-                _transactions.Add(transaction);
+                _context.Transactions.Add(transaction);
             }
 
+            await _context.SaveChangesAsync();
             return MapToAccountDto(account);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating account");
+            return null;
         }
     }
 
-    public AccountDto? GetAccount(string accountNumber)
+    public async Task<AccountDto?> GetAccount(string accountNumber)
     {
-        var account = _accounts.FirstOrDefault(a => a.AccountNumber == accountNumber);
+        var account = await _context.Accounts
+            .FirstOrDefaultAsync(a => a.AccountNumber == accountNumber);
+
         return account != null ? MapToAccountDto(account) : null;
     }
 
-    public IEnumerable<AccountDto> GetAllAccounts()
+    public async Task<IEnumerable<AccountDto>> GetAllAccounts()
     {
-        return _accounts.Select(MapToAccountDto).ToList();
+        var accounts = await _context.Accounts.ToListAsync();
+        return accounts.Select(MapToAccountDto).ToList();
     }
 
-    public BalanceDto? GetBalance(string accountNumber)
+    public async Task<BalanceDto?> GetBalance(string accountNumber)
     {
-        var account = _accounts.FirstOrDefault(a => a.AccountNumber == accountNumber);
+        var account = await _context.Accounts
+            .FirstOrDefaultAsync(a => a.AccountNumber == accountNumber);
+
         if (account == null) return null;
 
         return new BalanceDto
@@ -108,11 +99,14 @@ public class BankingService
         };
     }
 
-    public (bool Success, string Message, TransactionDto? Transaction) Deposit(DepositDto dto)
+    public async Task<(bool Success, string Message, TransactionDto? Transaction)> Deposit(DepositDto dto)
     {
-        lock (_lock)
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
         {
-            var account = _accounts.FirstOrDefault(a => a.AccountNumber == dto.AccountNumber);
+            var account = await _context.Accounts
+                .FirstOrDefaultAsync(a => a.AccountNumber == dto.AccountNumber);
+
             if (account == null)
                 return (false, "Account not found", null);
 
@@ -123,28 +117,41 @@ public class BankingService
             account.Balance += dto.Amount;
             account.UpdatedAt = DateTime.UtcNow;
 
-            var transaction = new Transaction
+            var txn = new Transaction
             {
+                TransactionId = Guid.NewGuid().ToString(),
                 AccountNumber = dto.AccountNumber,
                 Type = TransactionType.Deposit,
                 Amount = dto.Amount,
                 BalanceBefore = balanceBefore,
                 BalanceAfter = account.Balance,
                 Description = dto.Description,
-                Reference = GenerateReference()
+                Reference = GenerateReference(),
+                CreatedAt = DateTime.UtcNow
             };
 
-            _transactions.Add(transaction);
+            _context.Transactions.Add(txn);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
-            return (true, "Deposit successful", MapToTransactionDto(transaction));
+            return (true, "Deposit successful", MapToTransactionDto(txn));
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            _logger.LogError(ex, "Error processing deposit");
+            return (false, "An error occurred processing the deposit", null);
         }
     }
 
-    public (bool Success, string Message, TransactionDto? Transaction) Withdraw(WithdrawalDto dto)
+    public async Task<(bool Success, string Message, TransactionDto? Transaction)> Withdraw(WithdrawalDto dto)
     {
-        lock (_lock)
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
         {
-            var account = _accounts.FirstOrDefault(a => a.AccountNumber == dto.AccountNumber);
+            var account = await _context.Accounts
+                .FirstOrDefaultAsync(a => a.AccountNumber == dto.AccountNumber);
+
             if (account == null)
                 return (false, "Account not found", null);
 
@@ -158,29 +165,42 @@ public class BankingService
             account.Balance -= dto.Amount;
             account.UpdatedAt = DateTime.UtcNow;
 
-            var transaction = new Transaction
+            var txn = new Transaction
             {
+                TransactionId = Guid.NewGuid().ToString(),
                 AccountNumber = dto.AccountNumber,
                 Type = TransactionType.Withdrawal,
                 Amount = dto.Amount,
                 BalanceBefore = balanceBefore,
                 BalanceAfter = account.Balance,
                 Description = dto.Description,
-                Reference = GenerateReference()
+                Reference = GenerateReference(),
+                CreatedAt = DateTime.UtcNow
             };
 
-            _transactions.Add(transaction);
+            _context.Transactions.Add(txn);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
-            return (true, "Withdrawal successful", MapToTransactionDto(transaction));
+            return (true, "Withdrawal successful", MapToTransactionDto(txn));
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            _logger.LogError(ex, "Error processing withdrawal");
+            return (false, "An error occurred processing the withdrawal", null);
         }
     }
 
-    public (bool Success, string Message, TransactionDto? Transaction) Transfer(TransferDto dto)
+    public async Task<(bool Success, string Message, TransactionDto? Transaction)> Transfer(TransferDto dto)
     {
-        lock (_lock)
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
         {
-            var fromAccount = _accounts.FirstOrDefault(a => a.AccountNumber == dto.FromAccountNumber);
-            var toAccount = _accounts.FirstOrDefault(a => a.AccountNumber == dto.ToAccountNumber);
+            var fromAccount = await _context.Accounts
+                .FirstOrDefaultAsync(a => a.AccountNumber == dto.FromAccountNumber);
+            var toAccount = await _context.Accounts
+                .FirstOrDefaultAsync(a => a.AccountNumber == dto.ToAccountNumber);
 
             if (fromAccount == null)
                 return (false, "Source account not found", null);
@@ -206,8 +226,9 @@ public class BankingService
             var reference = GenerateReference();
 
             // Record transaction for sender
-            var transaction = new Transaction
+            var txn = new Transaction
             {
+                TransactionId = Guid.NewGuid().ToString(),
                 AccountNumber = dto.FromAccountNumber,
                 Type = TransactionType.Transfer,
                 Amount = dto.Amount,
@@ -216,38 +237,51 @@ public class BankingService
                 RecipientAccountNumber = dto.ToAccountNumber,
                 RecipientName = toAccount.AccountName,
                 Description = dto.Description,
-                Reference = reference
+                Reference = reference,
+                CreatedAt = DateTime.UtcNow
             };
 
-            _transactions.Add(transaction);
+            _context.Transactions.Add(txn);
 
             // Record transaction for recipient
-            _transactions.Add(new Transaction
+            _context.Transactions.Add(new Transaction
             {
+                TransactionId = Guid.NewGuid().ToString(),
                 AccountNumber = dto.ToAccountNumber,
                 Type = TransactionType.Deposit,
                 Amount = dto.Amount,
                 BalanceBefore = toAccount.Balance - dto.Amount,
                 BalanceAfter = toAccount.Balance,
                 Description = $"Transfer from {fromAccount.AccountName}",
-                Reference = reference
+                Reference = reference,
+                CreatedAt = DateTime.UtcNow
             });
 
-            return (true, "Transfer successful", MapToTransactionDto(transaction));
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return (true, "Transfer successful", MapToTransactionDto(txn));
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            _logger.LogError(ex, "Error processing transfer");
+            return (false, "An error occurred processing the transfer", null);
         }
     }
 
-    public IEnumerable<TransactionDto> GetTransactionHistory(string accountNumber, int limit = 10)
+    public async Task<IEnumerable<TransactionDto>> GetTransactionHistory(string accountNumber, int limit = 10)
     {
-        return _transactions
+        var transactions = await _context.Transactions
             .Where(t => t.AccountNumber == accountNumber)
             .OrderByDescending(t => t.CreatedAt)
             .Take(limit)
-            .Select(MapToTransactionDto)
-            .ToList();
+            .ToListAsync();
+
+        return transactions.Select(MapToTransactionDto).ToList();
     }
 
-    private string GenerateAccountNumber()
+    private async Task<string> GenerateAccountNumber()
     {
         // Simple account number generation (in real apps, use more sophisticated logic)
         var random = new Random();
@@ -255,7 +289,7 @@ public class BankingService
         do
         {
             accountNumber = random.Next(1000000000, int.MaxValue).ToString();
-        } while (_accounts.Any(a => a.AccountNumber == accountNumber));
+        } while (await _context.Accounts.AnyAsync(a => a.AccountNumber == accountNumber));
 
         return accountNumber;
     }

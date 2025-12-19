@@ -1,6 +1,6 @@
 # Banking & Wallet API
 
-A comprehensive digital banking and wallet management API built with .NET 10. Perfect for demonstrating financial systems knowledge!
+A comprehensive digital banking and wallet management API built with .NET 10 and PostgreSQL. Perfect for demonstrating financial systems knowledge!
 
 ## 🚀 Features
 
@@ -10,7 +10,9 @@ A comprehensive digital banking and wallet management API built with .NET 10. Pe
 - **Withdraw Funds**: Withdraw money with insufficient funds protection
 - **Money Transfer**: Transfer funds between accounts instantly
 - **Transaction History**: View detailed transaction records
-- **Thread-Safe Operations**: Concurrent transaction handling
+- **PostgreSQL Database**: Durable, production-ready data storage
+- **ACID Transactions**: Atomic money transfers with database transactions
+- **Async/Await**: Modern asynchronous programming patterns
 - **Nigerian Naira Support**: Default currency is NGN (perfect for Sterling Bank!)
 
 ## 📋 API Endpoints
@@ -33,16 +35,33 @@ A comprehensive digital banking and wallet management API built with .NET 10. Pe
 
 - **.NET 10** - Latest .NET framework
 - **ASP.NET Core** - Web API framework
+- **Entity Framework Core** - ORM for database operations
+- **PostgreSQL** - Production-grade relational database
+- **Npgsql** - PostgreSQL provider for EF Core
 - **Swagger/OpenAPI** - Interactive API documentation
-- **Thread-Safe In-Memory Storage** - Concurrent operations support
 
 ## 📦 Installation & Running
 
 ### Prerequisites
 
 - .NET 10 SDK
+- PostgreSQL 12+ (or use Docker)
 
-### Steps
+### Quick Start with Docker
+
+```bash
+# Start PostgreSQL
+docker run --name postgres-banking \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=banking_wallet_db \
+  -p 5432:5432 \
+  -d postgres:16
+
+# Run the API
+dotnet run
+```
+
+### Steps for Local PostgreSQL
 
 1. **Navigate to project**
 
@@ -50,13 +69,23 @@ A comprehensive digital banking and wallet management API built with .NET 10. Pe
    cd BankingWalletAPI
    ```
 
-2. **Restore dependencies**
+2. **Configure database** (if not using defaults)
+   
+   Update `appsettings.json` with your PostgreSQL credentials
+
+3. **Restore dependencies**
 
    ```bash
    dotnet restore
    ```
 
-3. **Run the application**
+4. **Run database migrations** (creates database automatically)
+
+   ```bash
+   dotnet ef database update
+   ```
+
+5. **Run the application**
 
    ```bash
    dotnet run --urls="http://localhost:5001"

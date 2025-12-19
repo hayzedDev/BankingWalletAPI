@@ -22,9 +22,9 @@ public class TransactionsController : ControllerBase
     /// Deposit funds into an account
     /// </summary>
     [HttpPost("deposit")]
-    public ActionResult<TransactionDto> Deposit([FromBody] DepositDto dto)
+    public async Task<ActionResult<TransactionDto>> Deposit([FromBody] DepositDto dto)
     {
-        var result = _bankingService.Deposit(dto);
+        var result = await _bankingService.Deposit(dto);
 
         if (!result.Success)
         {
@@ -42,9 +42,9 @@ public class TransactionsController : ControllerBase
     /// Withdraw funds from an account
     /// </summary>
     [HttpPost("withdraw")]
-    public ActionResult<TransactionDto> Withdraw([FromBody] WithdrawalDto dto)
+    public async Task<ActionResult<TransactionDto>> Withdraw([FromBody] WithdrawalDto dto)
     {
-        var result = _bankingService.Withdraw(dto);
+        var result = await _bankingService.Withdraw(dto);
 
         if (!result.Success)
         {
@@ -62,9 +62,9 @@ public class TransactionsController : ControllerBase
     /// Transfer funds between accounts
     /// </summary>
     [HttpPost("transfer")]
-    public ActionResult<TransactionDto> Transfer([FromBody] TransferDto dto)
+    public async Task<ActionResult<TransactionDto>> Transfer([FromBody] TransferDto dto)
     {
-        var result = _bankingService.Transfer(dto);
+        var result = await _bankingService.Transfer(dto);
 
         if (!result.Success)
         {
@@ -82,9 +82,9 @@ public class TransactionsController : ControllerBase
     /// Get transaction history for an account
     /// </summary>
     [HttpGet("history/{accountNumber}")]
-    public ActionResult<IEnumerable<TransactionDto>> GetHistory(string accountNumber, [FromQuery] int limit = 10)
+    public async Task<ActionResult<IEnumerable<TransactionDto>>> GetHistory(string accountNumber, [FromQuery] int limit = 10)
     {
-        var transactions = _bankingService.GetTransactionHistory(accountNumber, limit);
+        var transactions = await _bankingService.GetTransactionHistory(accountNumber, limit);
         return Ok(transactions);
     }
 }
